@@ -18,6 +18,15 @@ One to five chips on the right word score 40, 60, 75, 90 or 100. The first chip 
 cd site && python3 -m http.server
 ```
 
+## Tests
+
+Most people play on a phone, so the tests in `tests/` play the game at nine screen sizes, with the browser's own bars taking up their usual space, in Safari's engine for iPhones and Chrome's for Android. They check that the gap, all five words and the lock button are on screen together for every word, that the quote never sits in a scrolling box of its own, that nothing scrolls sideways, and that buttons are big enough to tap. They use a made-up page and a stand-in for the database, and GitHub runs them on every push.
+
+```sh
+npm ci && npx playwright install chromium webkit
+npm test
+```
+
 ## The database
 
 `supabase/migrations/` sets up a Supabase project.

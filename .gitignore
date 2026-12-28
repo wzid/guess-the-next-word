@@ -5,3 +5,6 @@ model/gb/
 model/page/
 rounds.json
 pages.json
+node_modules/
+test-results/
+playwright-report/
