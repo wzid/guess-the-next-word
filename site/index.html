@@ -31,7 +31,7 @@ h1 u{text-decoration:none;display:inline-block;border-bottom:.07em solid;line-he
 dialog{border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:24px clamp(18px,4vw,32px);width:min(600px,calc(100vw - 24px));max-height:calc(100svh - 24px)}dialog::backdrop{background:#17150fa6}dialog h2{font-size:22px;line-height:1.15;margin:20px 0 6px}dialog h2:first-child{margin-top:0;font-size:28px}dialog p{margin:0 0 8px}dialog form{margin-top:18px}dialog form button{width:100%}
 #pay{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0;text-align:center;--c:clamp(20px,5.5vw,26px)}#pay b{display:block;font-size:22px;line-height:1.3}#pay .pile{justify-content:center;width:100%}
 /* game */
-#bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;font-weight:600}#bar button{min-height:40px;padding:0 12px;background:none;border-color:transparent;margin-left:-12px}#tally{font-variant-numeric:tabular-nums;white-space:nowrap}
+#bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;font-weight:600}#bar button{min-height:40px;padding:0 12px;background:none;border-color:transparent;margin-left:-12px}#bar #snd{margin:0 auto 0 0;padding:0 10px;display:grid;place-items:center}#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{display:none}#tally{font-variant-numeric:tabular-nums;white-space:nowrap}
 #game{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:stretch}
 #page{max-height:600px;overflow:auto;font:20px/1.65 Literata,Georgia,serif}#page p{margin:0 0 .8em}#page #src{font:15px/1.4 'Familjen Grotesk',system-ui,sans-serif;color:var(--dim)}
 .gap{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--ink);height:1.1em;vertical-align:-.15em}
@@ -59,7 +59,7 @@ mark{background:none;color:inherit;border-radius:3px;padding:0 2px;box-shadow:in
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="chip" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="currentColor"/><circle cx="20" cy="20" r="15.6" fill="none" stroke="var(--e)" stroke-width="6.8" stroke-dasharray="8.17 8.17" stroke-dashoffset="4"/><circle cx="20" cy="20" r="11.4" fill="currentColor"/><circle cx="20" cy="20" r="9.2" fill="none" stroke="var(--e)" stroke-width="1.3" stroke-dasharray="2.2 1.42"/><circle cx="20" cy="20" r="19" fill="none" stroke="#17150f" stroke-width="1.6"/></symbol></svg><div class="wrap">
 <main id="home"><span id="no">&nbsp;</span><h1>Guess the<br>next <u>word</u></h1><p>Bet your chips on seven missing words from an old novel. A small AI gets the same page and the same chips.</p><div id="vs"></div><div class="row"><button class="go" id="play" disabled>Start</button><button class="plain" id="how">How to play</button><button class="plain" id="missed" hidden>Past days</button></div><p class="cap" id="note">Everyone gets the same page today.</p></main>
-<div id="run" hidden><div id="bar"><button id="back">‹ Home</button><span id="tally"></span></div>
+<div id="run" hidden><div id="bar"><button id="back">‹ Home</button><button id="snd"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button><span id="tally"></span></div>
 <main id="game"><section class="card" id="page" tabindex="0" aria-label="Passage"><p id="src"></p><div id="text"></div></section>
 <section class="card" id="bet"><div id="top"><b id="ttl"></b><span id="cnt"></span></div><div id="rows"></div><div id="tray"><span class="pile"></span><p id="msg" aria-live="polite"></p></div><div id="act"></div></section></main></div>
 <main id="end" hidden><section class="card"><h2 id="head"></h2><div id="score"></div><div id="grid"></div><p id="verdict"></p><div class="btns"><button class="go" id="share">Share</button><button id="again">Home</button></div><p class="cap" id="next"></p></section>
@@ -125,20 +125,38 @@ function draw() {
     $('tray').firstChild.innerHTML = ''; $('msg').innerHTML = `<span class="you">You</span> get <b>${SCORE[c[b.t]]}</b>, <span class="ai">the AI</span> gets <b>${SCORE[M[b.t]]}</b>.`; $('act').innerHTML = `<button id="nextw" class="go">${k < 6 ? 'Next word' : 'See your score'}</button>`; $('nextw').focus({ preventScroll: true });
   }
 }
+/* chip sounds, worked out in the page: a few short high rings, a tick of noise, and a smaller second bounce */
+let AC, clacks, loud = true; try { loud = localStorage.getItem('next-word-sound') !== 'off'; } catch {}
+const setSnd = () => { $('snd').setAttribute('aria-pressed', loud); $('snd').setAttribute('aria-label', 'Sound'); $('snd').title = loud ? 'Turn sound off' : 'Turn sound on'; };
+function clack() {
+  const sr = AC.sampleRate, b = AC.createBuffer(1, sr * .14, sr), d = b.getChannelData(0), v = () => .94 + Math.random() * .12;
+  const rings = [[2350, .016, .5], [3900, .012, .55], [5600, .008, .4], [7900, .005, .25], [780, .011, .45]].map(([f, t, a]) => [f * v() * 2 * Math.PI, t, a * v()]);
+  for (const [at, amp] of [[0, 1], [.02 + Math.random() * .014, .32], [.052 + Math.random() * .012, .1]]) for (let i = Math.floor(at * sr); i < d.length; i++) { const t = i / sr - at; let x = (Math.random() * 2 - 1) * Math.exp(-t / .0018) * .7; for (const [w, k, a] of rings) x += Math.sin(w * t) * Math.exp(-t / k) * a; d[i] += x * amp * Math.min(1, t * 6000); }
+  const top = d.reduce((m, x) => Math.max(m, Math.abs(x)), 0); for (let i = 0; i < d.length; i++) d[i] /= top; return b;
+}
+function hit(when = 0, vol = .4, rate = 1, pan = 0) {
+  if (!loud) return; try { if (!AC) { AC = new (window.AudioContext || webkitAudioContext)(); clacks = Array.from({ length: 6 }, clack); } if (AC.state !== 'running') AC.resume();
+    const n = AC.createBufferSource(), g = AC.createGain(), p = AC.createStereoPanner(); n.buffer = clacks[Math.floor(Math.random() * 6)]; n.playbackRate.value = rate * (.97 + Math.random() * .06); g.gain.value = vol; p.pan.value = pan; n.connect(g).connect(p).connect(AC.destination); n.start(AC.currentTime + when); } catch {}
+}
+/* after locking in: the AI's chips land, then the right word pays out, or a dull knock for nothing */
+function payout(mineN) { for (let i = 0; i < 5; i++) hit(.2 + i * .05, .16, .92, .35); if (mineN) for (let i = 0; i < mineN + 2; i++) hit(.62 + i * .058, .3 + i * .02, 1 + i * .055, -.15); else { hit(.62, .4, .42); hit(.7, .2, .36); } }
+
 /* set how many chips a pile shows, touching only the ones that change */
 function fill(e, n) { while (e.children.length > n) e.lastChild.remove(); while (e.children.length < n) e.insertAdjacentHTML('beforeend', chip()); }
 /* move n chips between the tray and the words, then slide them from where they were */
 const seat = () => { const pg = $('page'); pg.scrollTop = pg.scrollHeight; };
 function move(from, to, n = 1, start) {
+ 
   if (shown || !R || k > 6 || from === to) return; const pile = q => q === 'tray' ? $('tray').firstChild : $('rows').querySelector(`.pile[data-from="${q}"]`), has = q => q === 'tray' ? left() : c[q]; n = Math.min(n, has(from)); if (!n) return nudge();
   const old = [...pile(from).children].slice(-n).map(e => start || e.getBoundingClientRect()); if (from !== 'tray') c[from] -= n; if (to !== 'tray') c[to] += n; draw();
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  [...pile(to).children].slice(-n).forEach((e, i) => { const a = old[i], z = e.getBoundingClientRect(); e.animate([{ transform: `translate(${a.x + a.width / 2 - z.x - z.width / 2}px,${a.y + a.height / 2 - z.y - z.height / 2}px) scale(${a.width / z.width})` }, { transform: 'none' }], { duration: 220, delay: i * 35, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }); });
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches; for (let i = 0; i < n; i++) hit((still || start ? 0 : .08) + i * .045, to === 'tray' ? .2 : .4, to === 'tray' ? .86 : 1 + i * .02);
+  if (still) return;
+  [...pile(to).children].slice(-n).forEach((e, i) => { const a = old[i], z = e.getBoundingClientRect(); e.animate([{ transform: `translate(${a.x + a.width / 2 - z.x - z.width / 2}px,${a.y + a.height / 2 - z.y - z.height / 2}px) scale(${a.width / z.width})` }, { transform: 'none' }], { duration: 220, delay: i * 45, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }); });
 }
 const nudge = () => $('tray').animate([{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 180 });
 function allIn(j) { if (shown) return; for (let q = 0; q < 5; q++) if (q !== j && c[q]) move(q, j, c[q]); move('tray', j, left()); }
 const keep = () => { S.mid = k < 7 ? { id, k, log, shown } : null; save(); };
-function lock() { if (left() || shown) return; at = Date.now(); shown = true; log[k] = { n: c[R.bets[k].t], c }; text(); draw(); seat(); keep(); }
+function lock() { if (left() || shown) return; at = Date.now(); shown = true; log[k] = { n: c[R.bets[k].t], c }; hit(0, .3, .6); payout(log[k].n); text(); draw(); seat(); keep(); }
 function step() { if (Date.now() - at < 300) return; k++; if (k < 7) { fresh(); keep(); return; } S.days[id] = { s: mine(), m: its(), c: log.map(l => l.n), on: id === today() }; keep(); finish(); }
 
 function finish() {
@@ -168,10 +186,10 @@ addEventListener('dragstart', e => e.preventDefault()); addEventListener('pointe
 addEventListener('pointerdown', e => { const x = e.pointerType === 'touch' && e.target.closest?.('#bet button'); press = x ? { x, a: e.clientX, b: e.clientY } : null; });
 addEventListener('pointerup', e => { const q = press; press = null; if (!q || dragged || q.x.disabled || !q.x.isConnected || Math.hypot(e.clientX - q.a, e.clientY - q.b) > 12) return; handled = Date.now(); act(q.x); });
  addEventListener('pointercancel', drop);
-$('vs').innerHTML = `<span>You${chips(5)}</span><span>The AI${chips(5, 1)}</span>`; $('pay').innerHTML = [1, 2, 3, 4, 5].map(n => `<div>${chips(n)}<b>${SCORE[n]}</b></div>`).join('');
+setSnd(); $('vs').innerHTML = `<span>You${chips(5)}</span><span>The AI${chips(5, 1)}</span>`; $('pay').innerHTML = [1, 2, 3, 4, 5].map(n => `<div>${chips(n)}<b>${SCORE[n]}</b></div>`).join('');
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 document.body.addEventListener('click', e => { if (dragged) { dragged = 0; return; } const x = e.target.closest('button'); if (!x || !G || Date.now() - handled < 450 && x.closest('#bet')) return; act(x); });
-function act(x) { if (x.dataset.j) move('tray', +x.dataset.j); else if (x.dataset.side) { const j = +x.dataset.side; c[j] ? move(j, 'tray') : allIn(j); } else if (x.dataset.n) { $('pastbox').close(); open(+x.dataset.n); } else ({ play: () => { if (today() !== now) home(); open(now); }, how: () => $('rules').showModal(), missed: () => $('pastbox').showModal(), back: home, again: home, clear() { for (let q = 0; q < 5; q++) if (c[q]) move(q, 'tray', c[q]); }, lock, nextw: step, share })[x.id]?.(); }
+function act(x) { if (x.dataset.j) move('tray', +x.dataset.j); else if (x.dataset.side) { const j = +x.dataset.side; c[j] ? move(j, 'tray') : allIn(j); } else if (x.dataset.n) { $('pastbox').close(); open(+x.dataset.n); } else ({ play: () => { if (today() !== now) home(); open(now); }, how: () => $('rules').showModal(), missed: () => $('pastbox').showModal(), back: home, again: home, snd() { loud = !loud; setSnd(); try { localStorage.setItem('next-word-sound', loud ? 'on' : 'off'); } catch {} hit(0); }, clear() { for (let q = 0; q < 5; q++) if (c[q]) move(q, 'tray', c[q]); }, lock, nextw: step, share })[x.id]?.(); }
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || $('run').hidden || !R) return; if (e.repeat && e.key === 'Enter') return e.preventDefault(); const d = /^Digit([1-5])$/.exec(e.code); if (d) { e.preventDefault(); const j = +d[1] - 1; e.shiftKey ? move(j, 'tray') : move('tray', j); } else if (e.key === 'Enter' && !document.querySelector('dialog[open]') && !e.target.closest('#back,#clear,.side,#nextw,#lock')) { e.preventDefault(); shown ? step() : lock(); } });
 fetch('game.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(g => { G = g; home(); }).catch(() => { $('note').textContent = 'The game did not load. Reload the page to try again.'; });
 }
