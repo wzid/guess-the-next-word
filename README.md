@@ -10,13 +10,21 @@ One to five chips on the right word score 40, 60, 75, 90 or 100. The first chip 
 
 `site/` is static, with no build step.
 
-- `index.html` is the whole game. Results and streaks are kept in the player's own browser. The date picks the page, so nothing has to run at midnight.
-- `game.json` holds the start date, the number of days and the model's average scores.
-- `days/1.json` is day 1, and so on. Each file already holds the bets the model made, so no model runs when someone plays. After the last day it starts again from the first.
+- `index.html` is the whole game. Streaks and past results are kept in the player's own browser.
+- `game.json` holds the model's average scores.
+- `api/wake.mjs` runs once a day so the free database isn't paused for being quiet.
 
 ```sh
 cd site && python3 -m http.server
 ```
+
+## The database
+
+`supabase/migrations/` sets up a Supabase project.
+
+- `game.days` holds the pages, in an order that isn't in this repo. `game.plays` holds one row per browser per day, under a random id.
+- Neither table can be read from outside. The browser calls five functions, and the one that returns a page refuses any day that hasn't started. Days change at midnight Eastern.
+- `select * from game.stats;` in the SQL editor shows plays, finishes, shares and how many people came back the next day.
 
 ## The model
 
@@ -28,9 +36,9 @@ cd model                                  # needs torch and numpy
 python3 prep.py                           # tokenise, hold out the seven books
 python3 train.py                          # saves checkpoints as it goes
 mkdir -p page && python3 rounds.py 56 7,1,60 4,1,200    # choose passages and wrong answers
-python3 split.py page/rounds.json ../site # one file per day
+python3 split.py page/rounds.json pages.json   # finished pages, ready for game.days
 ```
 
-`data/rounds.json` is the output of the third step, so `python3 split.py data/rounds.json ../site` rebuilds the days without training anything. To add days, make more passages and append them: changing the order would change days people have already played.
+To add days, insert new pages after the last `n` in `game.days`. Changing an existing day would change something people have already played.
 
 The passages come from public-domain texts at Project Gutenberg, through GITenberg.
