@@ -83,7 +83,7 @@ const SCORE = [0, 40, 60, 75, 90, 100], KEY = 'next-word-v2', MAX = 700, URL_ = 
 let G, R, id, k = 0, c = [0, 0, 0, 0, 0], shown = false, log = [], at = 0, S = { days: {}, mid: null }, now;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.days === 'object' && s.days) { S.mid = s.mid || null; for (const [n, d] of Object.entries(s.days)) if (Number.isFinite(d?.s) && Array.isArray(d.c) && d.c.length === 7) S.days[n] = d; } } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
-/* pages and results come from the database, which decides what day it is and won't hand out a page early */
+/* the database decides what day it is, won't hand out a page early, and only reveals a word once a bet on it is in */
 const DB = 'https://maszixwhcmjtjtchupoj.supabase.co/rest/v1/rpc/', DBKEY = 'sb_publishable_xCYpSTNUB4o1m-xoQ-e6HA_QxLueiEq';
 const ask = async (f, body = {}) => { const r = await fetch(DB + f, { method: 'POST', headers: { apikey: DBKEY, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout?.(12000) }); if (!r.ok) throw Error(r.status); return r.status === 204 ? null : r.json(); };
 let who; try { who = localStorage.getItem('next-word-player'); } catch {} if (!/^[0-9a-f-]{36}$/.test(who || '')) { const h = [...crypto.getRandomValues(new Uint8Array(16))].map((x, i) => (i === 6 ? x & 15 | 64 : i === 8 ? x & 63 | 128 : x).toString(16).padStart(2, '0')).join(''); who = h.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5'); try { localStorage.setItem('next-word-player', who); } catch {} }
@@ -94,10 +94,10 @@ const mine = () => sum(log.map(l => SCORE[l.n])), its = (s = 3) => sum(log.map((
 const show = v => { for (const x of ['home', 'run', 'end']) $(x).hidden = x !== v; scrollTo(0, 0); };
 const chip = (m, i = 0) => `<svg class="chip ${m ? 'm' : ''}" style="--i:${i}" aria-hidden="true"><use href="#chip"/></svg>`, chips = (n, m) => `<span class="pile" role="img" aria-label="${n} chip${n === 1 ? '' : 's'}">${Array.from({ length: n }, (_, i) => chip(m, i)).join('')}</span>`;
 
-function home() { skip();
+function home() { skip(); busy = false;
   now = today(); R = null; const d = S.days[now], mid = S.mid?.id === now;
   $('no').textContent = `No. ${now}, ${dated(now)}`;
-  $('play').textContent = d ? 'See today’s result' : mid ? `Carry on from word ${S.mid.k + 1}` : 'Start'; $('play').disabled = false;
+  $('play').textContent = d ? 'See today’s result' : mid ? S.mid.k + !!S.mid.shown > 6 ? 'See your score' : `Carry on from word ${S.mid.k + 1 + !!S.mid.shown}` : 'Start'; $('play').disabled = false;
   const st = streak(); $('note').textContent = d ? `You scored ${d.s} today. A new page comes at midnight Eastern.` : st ? `You’re on a ${st}-day streak.` : 'Everyone gets the same page today.';
   let h = ''; for (let n = now - 1; n >= Math.max(1, now - 60); n--) if (!S.days[n]) h += `<button data-n="${n}" aria-label="Play number ${n}">${n}</button>`; $('past').innerHTML = h; $('missed').hidden = !h; show('home');
 }
@@ -105,15 +105,16 @@ function home() { skip();
 function streak() { let n = S.days[now]?.on ? now : now - 1, s = 0; while (S.days[n]?.on) { s++; n--; } return s; }
 
 async function open(what) {
-  $('play').disabled = true; let page = null;
-  try { page = await ask('nw_page', { p_day: what }); if (!page) { await clock(); home(); $('note').textContent = 'That page isn’t out yet.'; return; } } catch { $('note').textContent = 'That page did not load. Check your connection and try again.'; $('play').disabled = false; return; }
-  R = page;
-  id = what; k = 0; log = []; const d = S.days[id];
-  if (d) { log = d.c.map(n => ({ n })); k = 7; return finish(); }
-  const m = S.mid; if (m?.id === id && Array.isArray(m.log) && m.log.length === m.k + (m.shown ? 1 : 0) && m.k < 7) { k = m.k; log = m.log; }
-  ask('nw_start', { p_day: id, p_player: who }).catch(() => {});
-  show('run'); fresh(); if (m?.id === id && m.shown) { shown = true; c = log[k].c; text(); draw(); seat(); }
+  $('play').disabled = true; const d = S.days[what], m = S.mid?.id === what ? S.mid : null, sorry = t => { $('note').textContent = t; $('play').disabled = false; };
+  try {
+    R = await ask('nw_open', { p_day: what, p_player: who, p_old: d ? d.c : null }); if (!R) { await clock(); home(); $('note').textContent = 'That page isn’t out yet.'; return; }
+    for (let j = R.mine.length; m && j < (m.log?.length || 0) && j < 7; j++) R = await ask('nw_bet', { p_day: what, p_player: who, p_word: j, p_chips: m.log[j].c });
+  } catch { return sorry('That page did not load. Check your connection and try again.'); }
+  id = what; log = R.mine.map((c, j) => ({ n: c[R.bets[j].t], c })); k = log.length; $('play').disabled = false;
+  if (k === 7) { const was = S.days[id]; if (!was) done(); return finish(!was); }
+  show('run'); fresh(); keep();
 }
+const done = () => { S.days[id] = { s: mine(), m: its(), c: log.map(l => l.n), on: id === today() }; S.mid = null; save(); };
 function fresh() { c = [0, 0, 0, 0, 0]; shown = false; $('rows').innerHTML = ''; text(); draw(); seat(); if (innerWidth <= 820) scrollTo(0, 0); }
 /* the passage up to word `upto`, with the words already played shaded by the chips they got */
 function prose(upto, reveal) {
@@ -187,17 +188,23 @@ function fill(e, n) { while (e.children.length > n) e.lastChild.remove(); while 
 const seat = () => { const pg = $('page'); pg.scrollTop = pg.scrollHeight; };
 function move(from, to, n = 1, start) {
  
-  if (shown || !R || k > 6 || from === to) return; const pile = q => q === 'tray' ? $('tray').firstChild : $('rows').querySelector(`.pile[data-from="${q}"]`), has = q => q === 'tray' ? left() : c[q]; n = Math.min(n, has(from)); if (!n) return nudge();
+  if (shown || busy || !R || k > 6 || from === to) return; const pile = q => q === 'tray' ? $('tray').firstChild : $('rows').querySelector(`.pile[data-from="${q}"]`), has = q => q === 'tray' ? left() : c[q]; n = Math.min(n, has(from)); if (!n) return nudge();
   const old = [...pile(from).children].slice(-n).map(e => start || e.getBoundingClientRect()); if (from !== 'tray') c[from] -= n; if (to !== 'tray') c[to] += n; draw();
   const still = matchMedia('(prefers-reduced-motion:reduce)').matches; for (let i = 0; i < n; i++) hit((still || start ? 0 : .08) + i * .045, to === 'tray' ? .2 : .4, to === 'tray' ? .86 : 1 + i * .02);
   if (still) return;
   [...pile(to).children].slice(-n).forEach((e, i) => { const a = old[i], z = e.getBoundingClientRect(); e.animate([{ transform: `translate(${a.x + a.width / 2 - z.x - z.width / 2}px,${a.y + a.height / 2 - z.y - z.height / 2}px) scale(${a.width / z.width})` }, { transform: 'none' }], { duration: 220, delay: i * 45, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }); });
 }
 const nudge = () => $('tray').animate([{ transform: 'none' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], { duration: 180 });
-function allIn(j) { if (shown) return; for (let q = 0; q < 5; q++) if (q !== j && c[q]) move(q, j, c[q]); move('tray', j, left()); }
+function allIn(j) { if (shown || busy) return; for (let q = 0; q < 5; q++) if (q !== j && c[q]) move(q, j, c[q]); move('tray', j, left()); }
 const keep = () => { S.mid = k < 7 ? { id, k, log, shown } : null; save(); };
-function lock() { if (left() || shown) return; at = Date.now(); shown = true; log[k] = { n: c[R.bets[k].t], c }; text(); draw(); seat(); keep(); celebrate(); }
-function step() { if (Date.now() - at < 300) return; if (fin) { at = Date.now(); return skip(); } k++; if (k < 7) { fresh(); keep(); return; } S.days[id] = { s: mine(), m: its(), c: log.map(l => l.n), on: id === today() }; keep(); finish(true); }
+let busy = false;
+async function lock() {
+  if (left() || shown || busy) return; busy = true; const b = $('lock'), bet = c.slice(), game = id; b.disabled = $('clear').disabled = true;
+  try { const v = await ask('nw_bet', { p_day: id, p_player: who, p_word: k, p_chips: bet }); busy = false; if (id !== game || $('run').hidden) return; R = v; c = v.mine[k]; }
+  catch { busy = false; if (id === game && !$('run').hidden) { draw(); $('msg').textContent = 'Your bet didn’t go through. Try again.'; } return; }
+  at = Date.now(); shown = true; log[k] = { n: c[R.bets[k].t], c }; text(); draw(); seat(); keep(); celebrate();
+}
+function step() { if (Date.now() - at < 300) return; if (fin) { at = Date.now(); return skip(); } k++; if (k < 7) { fresh(); keep(); return; } done(); finish(true); }
 
 const RANK = [[600, 'High roller'], [500, 'Hot hand'], [400, 'On a roll'], [300, 'Holding your own'], [0, 'Cold deck']];
 function finish(fresh) {
@@ -214,11 +221,11 @@ function finish(fresh) {
   yours.forEach((c, j) => at_(t += 230, () => { const n = log[j].n; sum_ += SCORE[n]; S0.data = String(sum_); for (const e of [c, blue[j]]) { e.classList.add('in'); pop(e, 1.5); } if (n) pop($('score'), 1.02 + n * .012); hit(0, n ? .28 + n * .03 : .2, n ? .95 + j * .06 : .5); }));
   at_(t += 380, () => { skip(); stamp($('rank')); if (a > m) { bell(5); burst($('score'), 26); pop($('verdict'), 1.12, 300); } else hit(0, .3, .6); });
 }
-/* how this score compares. Sending it again is harmless: the database keeps the first result for each day. */
+/* how this score compares with everyone else's for the same page */
 let beat = null;
 async function standing() {
   const el = $('stand'), mineId = id; beat = null; el.textContent = 'Checking the other players…';
-  try { const r = await ask('nw_finish', { p_day: id, p_player: who, p_chips: log.map(l => l.n) }); if (id !== mineId) return; const o = r.others;
+  try { const r = await ask('nw_standing', { p_day: id, p_player: who }); if (id !== mineId) return; const o = r.others;
     if (o >= 5) { beat = Math.round(r.below / o * 100); el.innerHTML = `You did better than <b>${beat}%</b> of ${o.toLocaleString()} other players. The average is ${r.average}.`; }
     else el.textContent = o ? `You’re one of the first ${o + 1} people to finish this page.` : 'You’re the first person to finish this page.';
   } catch { if (id === mineId) el.textContent = 'Couldn’t compare your score just now.'; }
@@ -233,7 +240,7 @@ function tick() { if ($('end').hidden) return; const s = Math.max(0, Math.floor(
 setInterval(tick, 2e4); addEventListener('visibilitychange', () => { if (document.hidden || !G) return; tick(); if (!$('home').hidden) clock().then(() => { if (!$('home').hidden && today() !== now) home(); }).catch(() => {}); });
 /* drag a chip from the tray or from a word */
 let drag = null, dragged = 0, press = null, handled = 0;
-addEventListener('pointerdown', e => { const s = e.target.closest?.('.drag .chip'); dragged = 0; if (!s || shown || e.button) return; const f = s.closest('.drag').dataset.from; drag = { from: f === 'tray' ? f : +f, x: e.clientX, y: e.clientY, id: e.pointerId, el: s.parentNode.lastChild }; });
+addEventListener('pointerdown', e => { const s = e.target.closest?.('.drag .chip'); dragged = 0; if (!s || shown || busy || e.button) return; const f = s.closest('.drag').dataset.from; drag = { from: f === 'tray' ? f : +f, x: e.clientX, y: e.clientY, id: e.pointerId, el: s.parentNode.lastChild }; });
 addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; if (!drag.g) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return; drag.g = drag.el.cloneNode(true); drag.g.classList.add('ghost'); document.body.append(drag.g); drag.el.style.opacity = 0; } drag.g.style.left = e.clientX - 20 + 'px'; drag.g.style.top = e.clientY - 20 + 'px'; const w = document.elementFromPoint(e.clientX, e.clientY)?.closest('.w'); for (const r of $('rows').children) r.classList.toggle('over', r === w); });
 const drop = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (!d.g) return; const box = d.g.getBoundingClientRect(); d.g.remove(); d.el.style.opacity = ''; for (const r of $('rows').children) r.classList.remove('over'); dragged = 1; if (e.type === 'pointercancel') return; const w = document.elementFromPoint(e.clientX, e.clientY)?.closest('.w'); if (w) move(d.from, +w.dataset.row, 1, box); else if (d.from !== 'tray') move(d.from, 'tray', 1, box); };
 addEventListener('dragstart', e => e.preventDefault()); addEventListener('pointerup', drop);

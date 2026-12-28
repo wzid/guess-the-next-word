@@ -23,7 +23,7 @@ cd site && python3 -m http.server
 `supabase/migrations/` sets up a Supabase project.
 
 - `game.days` holds the pages, in an order that isn't in this repo. `game.plays` holds one row per browser per day, under a random id.
-- Neither table can be read from outside. The browser calls five functions, and the one that returns a page refuses any day that hasn't started. Days change at midnight Eastern.
+- Neither table can be read from outside. The browser calls a few functions. `nw_open` refuses any day that hasn't started and returns the text only up to the first gap. `nw_bet` stores a bet for good, then reveals that word and the text up to the next gap. Days change at midnight Eastern.
 - `select * from game.stats;` in the SQL editor shows plays, finishes, shares and how many people came back the next day.
 
 ## The model
