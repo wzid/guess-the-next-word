@@ -1,4 +1,4 @@
-"""Turns rounds.json into one small file per day, plus a few practice passages.
+"""Turns rounds.json into one small file per day.
 
     python3 split.py rounds.json ../site
 
@@ -37,12 +37,13 @@ d = days.pop(first); days.insert(0, d)
 for i in range(1, len(days)):                                  # mend any repeat that moving it left behind
     if days[i]['title'] == days[i - 1]['title']:
         j = next(j for j in range(2, len(days)) if ok((lambda L: (L.__setitem__(i, days[j]), L.__setitem__(j, days[i]), L)[2])(days[:]))); days[i], days[j] = days[j], days[i]
-for name, L in (('days', days), ('practice', practice)):
-    os.makedirs(f'{out}/{name}', exist_ok=True)
-    for f in os.listdir(f'{out}/{name}'): os.remove(f'{out}/{name}/{f}')
-    for i, d in enumerate(L, 1): json.dump(d, open(f'{out}/{name}/{i}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+extra = practice[:]                                            # held back while ordering; they go on the end, so no dated page ever moves
+while extra: days.append(extra.pop(next((i for i, d in enumerate(extra) if d['title'] != days[-1]['title']), 0)))
+os.makedirs(f'{out}/days', exist_ok=True)
+for f in os.listdir(f'{out}/days'): os.remove(f'{out}/days/{f}')
+for i, d in enumerate(days, 1): json.dump(d, open(f'{out}/days/{i}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 total = lambda d, k: sum(SCORE[b['m'][k][b['t']]] for b in d['bets'])
 avg = [round(sum(total(d, k) for d in days) / len(days)) for k in range(4)]
-json.dump({'start': START, 'days': len(days), 'practice': len(practice), 'read': head['read'], 'avg': avg}, open(f'{out}/game.json', 'w'))
+json.dump({'start': START, 'days': len(days), 'read': head['read'], 'avg': avg}, open(f'{out}/game.json', 'w'))
 s = sorted(total(d, 3) for d in days)
-print(len(days), 'days,', len(practice), 'practice. Model average by stage', avg, 'finished model: low', s[0], 'median', s[len(s) // 2], 'high', s[-1], collections.Counter(d['title'] for d in days))
+print(len(days), 'days. Model average by stage', avg, 'finished model: low', s[0], 'median', s[len(s) // 2], 'high', s[-1], collections.Counter(d['title'] for d in days))

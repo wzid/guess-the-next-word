@@ -10,9 +10,9 @@ One to five chips on the right word score 40, 60, 75, 90 or 100. The first chip 
 
 `site/` is static, with no build step.
 
-- `index.html` is the whole game. Results and streaks are kept in the player's own browser.
+- `index.html` is the whole game. Results and streaks are kept in the player's own browser. The date picks the page, so nothing has to run at midnight.
 - `game.json` holds the start date, the number of days and the model's average scores.
-- `days/1.json` is day 1, and so on. After the last day it starts again from the first.
+- `days/1.json` is day 1, and so on. Each file already holds the bets the model made, so no model runs when someone plays. After the last day it starts again from the first.
 
 ```sh
 cd site && python3 -m http.server
