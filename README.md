@@ -11,6 +11,7 @@ One to five chips on the right word score 40, 60, 75, 90 or 100. The first chip 
 `site/` is static, with no build step.
 
 - `index.html` is the whole game. Streaks and past results are kept in the player's own browser.
+- `ai/index.html` explains the model to players, at https://nextword.cameron.rs/ai. Its examples are real output from saved checkpoints.
 - `game.json` holds the model's average scores.
 - `api/wake.mjs` runs once a day so the free database isn't paused for being quiet.
 

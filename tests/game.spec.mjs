@@ -81,3 +81,10 @@ test('Start, Finish and Share are each counted once', async ({ page }) => {
   await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: async () => {}, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true }); });
   await page.locator('#share').click(); await expect.poll(() => seen).toEqual(['Start', 'Finish', 'Share']);
 });
+
+test('the page about the AI fits, works and leads back', async ({ page }) => {
+  await page.locator('#home a[href="/ai"]').click(); await expect(page.locator('h1')).toHaveText('Meet the AI');
+  for (let line = 0; line < 3; line++) { for (let s = 0; s < 5; s++) { await page.locator(`.pick button[data-s="${s}"]`).click(); await expect(page.locator('#bets .chip')).toHaveCount(5); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); } await page.locator('#other').click(); }
+  for (const b of await page.locator('.pick button, #other').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await page.locator('.go').click(); await expect(page.locator('#play')).toBeEnabled();
+});
