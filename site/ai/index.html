@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meet the AI · Guess the next word</title>
-<meta name="description" content="How the small AI in Guess the next word works: what it read, how it places its chips, and what it gets wrong. Watch it learn, one step at a time.">
+<meta name="description" content="How the small AI in Guess the next word works: what it read, how it places its chips, and what it gets wrong. Watch a tiny one learn, one step at a time.">
 <link rel="canonical" href="https://nextword.cameron.rs/ai"><link rel="icon" href="/favicon.ico">
-<meta property="og:title" content="Meet the AI you’re playing against"><meta property="og:description" content="It read 41 old novels in 27 minutes. Watch it learn, one step at a time.">
+<meta property="og:title" content="Meet the AI you’re playing against"><meta property="og:description" content="How it places its chips, what it gets wrong, and how a tiny one learns to read.">
 <meta property="og:url" content="https://nextword.cameron.rs/ai"><meta property="og:type" content="website"><meta property="og:image" content="https://nextword.cameron.rs/card.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="0efcc18a-c25b-4e1f-92e7-dc79bc474167" data-domains="nextword.cameron.rs"></script>
@@ -46,43 +46,43 @@ h3{font-size:20px;line-height:1.25;margin:0 0 4px}.qa div{margin:0}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="chip" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="currentColor"/><circle cx="20" cy="20" r="15.6" fill="none" stroke="#fff" stroke-width="6.8" stroke-dasharray="8.17 8.17" stroke-dashoffset="4"/><circle cx="20" cy="20" r="11.4" fill="currentColor"/><circle cx="20" cy="20" r="9.2" fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="2.2 1.42"/><circle cx="20" cy="20" r="19" fill="none" stroke="#17150f" stroke-width="1.6"/></symbol></svg>
 <div class="wrap"><nav><a href="/">‹ Back to the game</a></nav>
 <main><div class="top"><div><h1>Meet the AI</h1>
-<p>Your opponent is a language model, the same kind of thing as ChatGPT, only tiny. It has one skill: it reads some words and guesses which one comes next.</p>
-<p>Nobody taught it grammar or told it what a door is. It picked up everything by guessing the next word in old novels, millions of times, and being corrected each time.</p></div>
-<section id="demo" aria-label="Watch it learn"><h2>Watch it learn</h2><p class="small" style="margin:0 0 6px">Words it has read so far:</p>
+<p>Your opponent is a language model, the same kind of thing as ChatGPT, only much smaller. It reads some words and guesses which one comes next.</p>
+<p>It’s called SmolLM2, and it learned by reading a huge amount of the web. We also trained a far smaller one from nothing, so you can watch how that learning works.</p></div>
+<section id="demo" aria-label="Watch a tiny one learn"><h2>Watch a tiny one learn</h2><p class="small" style="margin:0 0 6px">Words it has read so far:</p>
 <div class="pick" role="group" aria-label="How much it has read"></div><p class="small" id="read" aria-live="polite"></p>
 <p id="line"></p><div id="bets"></div>
 <p class="small" style="margin-bottom:4px">What it writes at this point, if you let it carry on:</p><p id="say"></p>
 <button id="other">Try another sentence</button></section></div></main></div>
 
 <section class="white"><div class="wrap"><h2>How it plays your page</h2>
-<ol><li><b>It reads up to the gap.</b>It gets the same words you do and nothing after them. Its memory is short: only the last 64 words and punctuation marks.</li>
+<ol><li><b>It reads up to the gap.</b>It gets the same page you do, and nothing after the gap.</li>
 <li><b>It rates all five words.</b>It works out how likely each one is to come next, such as 62% for one and 21% for another.</li>
 <li><b>It places five chips.</b>It puts them wherever they should earn the most points, by the same rules as yours. If it’s sure, it goes all in. If it’s torn, it spreads out.</li></ol></div></section>
 
-<section class="wrap plain"><h2>It’s good at small words and bad at common sense</h2>
+<section class="wrap plain"><h2>It’s good at reading and shaky on common sense</h2>
 <div class="two"><div><p>Across every page in the game, this is how often its favorite word is the right one:</p>
-<div class="bars"><div><span>Small words, like “to” and “was”</span><i style="width:52%"></i><b>52%</b></div><div><span>All other words</span><i style="width:37%"></i><b>37%</b></div><div><span>Picking at random</span><i style="width:20%"></i><b>20%</b></div></div>
-<p>It’s also overconfident. It goes all in on about 4 words in 10, and it’s wrong on more than half of those.</p></div>
+<div class="bars"><div><span>Small words, like “to” and “was”</span><i style="width:71%"></i><b>71%</b></div><div><span>All other words</span><i style="width:65%"></i><b>65%</b></div><div><span>Picking at random</span><i style="width:20%"></i><b>20%</b></div></div>
+<p>It’s bold, too. It goes all in on nearly 6 words in 10, and it’s right on about 8 in 10 of those.</p></div>
 <div><p class="eg">It was raining hard, and he had forgotten his <mark>own</mark></p>
-<p>We gave it a choice of umbrella, hat, own, mother and very. It put all five chips on “own”.</p><p>You know that rain makes you want an umbrella. It only knows that “his own” turns up in novels all the time. That’s your advantage: you know what the words mean.</p></div></div></section>
+<p>We gave it a choice of umbrella, hat, own, mother and very. It put three chips on “own”, two on “hat” and none on “umbrella”.</p><p>You know what people want when it rains. It mostly knows which words tend to sit next to each other. That’s your advantage: you know what the words mean.</p></div></div></section>
 
-<section class="white"><div class="wrap"><h2>It learned to read in 27 minutes</h2>
-<div class="facts"><div><b>41</b>novels, each read once</div><div><b>6.3m</b>words in total</div><div><b>27 min</b>on an ordinary computer</div><div><b>4.2m</b>numbers inside it</div></div>
-<div class="two"><div><p>Those 4.2 million numbers are all it is. They start out random. After each guess, they’re nudged a little so the right word would have been more likely. Do that for 6 million words and it starts to sound like a book.</p>
-<p>It read Dracula, Little Women, Great Expectations and others like them. It never read the seven books the game quotes, so it can’t remember the answers.</p></div>
-<div><p>Big AIs work the same way, but on another scale. GPT-3, from 2020, has 175 billion numbers, about 40,000 times as many. If this AI were one page, GPT-3 would be a hundred long novels.</p>
-<p>It averages 347 points out of 700. Putting one chip on every word gets you 280, so it’s learned something, but you should be able to beat it.</p></div></div></div></section>
+<section class="white"><div class="wrap"><h2>Two AIs, two sizes</h2>
+<div class="facts"><div><b>135m</b>numbers inside your opponent</div><div><b>2 trillion</b>pieces of text it trained on</div><div><b>4.2m</b>numbers inside the tiny one</div><div><b>6.3m</b>words the tiny one read</div></div>
+<div class="two"><div><p>Those numbers are all a language model is. They start out random. After each guess, they’re nudged a little so the right word would have been more likely. The tiny one did that for 41 old novels, in 27 minutes on an ordinary computer, and it starts to sound like a book.</p>
+<p>Your opponent was made by <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct">Hugging Face</a>, who give it away for free. It’s still small. GPT-3, from 2020, has 175 billion numbers, about 1,300 times as many.</p></div>
+<div><p>The tiny one averages 347 points out of 700. Putting one chip on every word gets you 280, so it had learned something, but it was too easy to beat. It played the first two pages of the game, then it was replaced.</p>
+<p>Your opponent averages 499. You can beat it, but you’ll have to read closely.</p></div></div></div></section>
 
 <section class="wrap plain"><h2>Fair questions</h2>
-<div class="two qa"><div><h3>Can it see the answer?</h3><p>No. It only gets the text before the gap. Some of the wrong answers are even picked because it finds them tempting.</p></div>
-<div><h3>Is it thinking while I play?</h3><p>No. It placed its chips on every page before the game opened. It can’t see your chips, and yours can’t change its bets.</p></div>
-<div><h3>Does it learn from me?</h3><p>No. It stopped learning after those 27 minutes. Your bets are only used to work out and compare scores.</p></div>
-<div><h3>Is it ChatGPT?</h3><p>No. It was trained from nothing for this game, and it can’t chat or answer questions. All of the <a href="https://github.com/wzid/guess-the-next-word">code that made it</a> is on GitHub.</p></div></div>
+<div class="two qa"><div><h3>Can it see the answer?</h3><p>No. It only gets the text before the gap. The books are old and free online, so it may have come across them while it was learning. Even so, it gets about one word in three wrong.</p></div>
+<div><h3>Is it thinking while I play?</h3><p>No. It placed its chips on every page ahead of time. It can’t see your chips, and yours can’t change its bets.</p></div>
+<div><h3>Does it learn from me?</h3><p>No. It finished learning before the game was made. Your bets are only used to work out and compare scores.</p></div>
+<div><h3>Is it ChatGPT?</h3><p>No, but it works the same way. All of the <a href="https://github.com/wzid/guess-the-next-word">code</a> for the game and the tiny AI is on GitHub.</p></div></div>
 <p style="margin:34px 0 0"><a class="go" href="/">Play today’s page</a></p></section>
 <script>
 {
-// Real output, saved from the model at five points in its training.
-const READ = [['0', 'It hasn’t read anything yet, so every word looks about the same.'], ['30k', 'After 30,000 words, it has noticed that a few small words are common. It bets on those.'], ['300k', 'After 300,000 words, it knows which kinds of word go together.'], ['1m', 'After 1 million words, it can write a phrase that nearly works.'], ['6.3m', 'After all 41 novels, 6.3 million words. This is the one you play against.']];
+// Real output, saved from the small model in model/ at five points in its training.
+const READ = [['0', 'It hasn’t read anything yet, so every word looks about the same.'], ['30k', 'After 30,000 words, it has noticed that a few small words are common. It bets on those.'], ['300k', 'After 300,000 words, it knows which kinds of word go together.'], ['1m', 'After 1 million words, it can write a phrase that nearly works.'], ['6.3m', 'After all 41 novels, 6.3 million words. It’s starting to sound like a book.']];
 const SAY = ['mushrooms manson blunderstone pour hour cuts glowed girlish scold wills', 'head a in room set a much doubt boy set met hand', 'he received up to the other he had been a serious place', 'was an old nurse was running out, and the nursery the paper to them', 'for the morning, which had been struck by before an hour; I could see the door open, and sat down'];
 const LINES = [
   { t: 'She was so tired that she fell', w: ['asleep', 'down', 'upon', 'happy', 'the'], p: [[18, 26, 20, 15, 21], [8, 14, 25, 8, 44], [2, 60, 13, 1, 24], [3, 62, 25, 0, 10], [62, 21, 15, 0, 2]], c: [[1, 1, 1, 1, 1], [0, 0, 1, 0, 4], [0, 4, 0, 0, 1], [0, 4, 1, 0, 0], [4, 1, 0, 0, 0]] },

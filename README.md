@@ -11,8 +11,8 @@ One to five chips on the right word score 40, 60, 75, 90 or 100. The first chip 
 `site/` is static, with no build step.
 
 - `index.html` is the whole game. Streaks and past results are kept in the player's own browser.
-- `ai/index.html` explains the model to players, at https://nextword.cameron.rs/ai. Its examples are real output from saved checkpoints.
-- `game.json` holds the model's average scores.
+- `ai/index.html` explains the AI to players, at https://nextword.cameron.rs/ai. Its examples are real output from saved checkpoints of the tiny model.
+- `game.json` holds the average scores: the opponent's, and the tiny model's as it learned.
 - `api/wake.mjs` runs once a day so the free database isn't paused for being quiet.
 
 ```sh
@@ -40,9 +40,13 @@ Umami counts visits, where they came from, and three events: `Start`, `Finish` a
 - Neither table can be read from outside. The browser calls a few functions. `nw_open` refuses any day that hasn't started and returns the text only up to the first gap. `nw_bet` stores a bet for good, then reveals that word and the text up to the next gap. Days change at midnight Eastern.
 - `select * from game.stats;` in the SQL editor shows plays, finishes, shares and how many people came back the next day.
 
-## The model
+## The opponent
 
-`model/` has everything that made the pages. The model is a 4.2-million-parameter transformer trained from scratch on 41 public-domain novels (6.3 million words) in 27 minutes on two CPU cores. The seven books quoted in the game were kept out of its training.
+Players bet against [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) (Apache 2.0). It averages 499 points out of 700 and gets 67% of the words right. Its bets were worked out ahead of time by `model/opponent.py` and are the last of the four sets stored with each word. Pages 1 and 2 keep the tiny model's bets, because people had already played them.
+
+## The tiny model
+
+`model/` has everything that made the pages. The tiny model was the first opponent, and the `/ai` page shows it learning. It averages 347. It is a 4.2-million-parameter transformer trained from scratch on 41 public-domain novels (6.3 million words) in 27 minutes on two CPU cores. The seven books quoted in the game were kept out of its training.
 
 ```sh
 cd model                                  # needs torch and numpy
