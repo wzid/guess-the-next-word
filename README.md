@@ -27,6 +27,10 @@ npm ci && npx playwright install chromium webkit
 npm test
 ```
 
+## Visitor counts
+
+Umami counts visits, where they came from, and three events: `Start`, `Finish` and `Share`. It uses no cookies, and only runs on nextword.cameron.rs. To see how a post did, tag its link: `https://nextword.cameron.rs/?utm_source=hackernews`.
+
 ## The database
 
 `supabase/migrations/` sets up a Supabase project.

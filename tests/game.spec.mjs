@@ -11,7 +11,7 @@ const view = mine => { const k = mine.length, x = BETS[k]; return { title: 'The 
 
 test.beforeEach(async ({ page }) => {
   const mine = [], errors = []; page.on('pageerror', e => errors.push(e.message)); page.errors = errors;
-  await page.route('**/fonts.g*/**', r => r.abort());
+  await page.route('**/fonts.g*/**', r => r.abort()); await page.route('**/cloud.umami.is/**', r => r.abort());
   await page.route('**/rest/v1/rpc/**', async r => {
     const f = r.request().url().split('/').pop(), headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }; if (r.request().method() === 'OPTIONS') return r.fulfill({ headers });
     const b = r.request().postDataJSON() ?? {}; if (f === 'nw_bet' && b.p_word === mine.length) mine.push(b.p_chips);
@@ -71,17 +71,13 @@ test('a reload carries on where you were', async ({ page }) => {
   await start(page); await play(page, 0); await page.reload(); await expect(page.locator('#play')).toHaveText('Carry on from word 2'); await start(page); await settle(page); inside(await box(page, '.gap'), page.viewportSize(), 'the gap');
 });
 
-test('Start, Finish and Share are each counted once, and a blocked tracker breaks nothing', async ({ page }) => {
-  await page.route('**/stats.example/**', r => r.abort());
-  await page.route('/', async r => { const x = await r.fetch(), html = await x.text(), set = html.replace(/const PLAUSIBLE = '.*?'/, "const PLAUSIBLE = 'https://stats.example/js/pa-test.js'"); expect(set).toContain('stats.example'); await r.fulfill({ response: x, body: set }); });
-  await page.goto('/'); await start(page); await play(page, 0); await page.reload(); await start(page);
+test('Start, Finish and Share are each counted once', async ({ page }) => {
+  // a slow tracker: it arrives after the game has started, and the early Start must still get through
+  let send; const wait = new Promise(r => send = r), seen = []; await page.exposeFunction('counted', n => seen.push(n));
+  await page.route('**/cloud.umami.is/script.js', async r => { await wait; await r.fulfill({ contentType: 'text/javascript', body: 'window.umami = { track: n => counted(n) }' }); });
+  await page.reload({ waitUntil: 'commit' }); await expect(page.locator('#play')).toBeEnabled(); await start(page); send(); await expect.poll(() => seen).toEqual(['Start']);
+  await play(page, 0); await page.locator('#back').click(); await start(page);
   for (let k = 1; k < 7; k++) { await play(page, k); await page.locator('#nextw').click(); }
   await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: async () => {}, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true }); });
-  await page.locator('#share').click(); await expect.poll(() => page.evaluate(() => plausible.q.map(a => a[0]))).toEqual(['Finish', 'Share']);
-  expect(await page.evaluate(() => plausible.q[0][1].props)).toEqual({ page: 'today', result: 'won' });
-});
-
-test('a new game counts as one Start', async ({ page }) => {
-  await page.evaluate(() => { window.seen = []; window.plausible = (...a) => seen.push(a); }); await start(page); await page.locator('#back').click(); await start(page);
-  expect(await page.evaluate(() => seen)).toEqual([['Start', { props: { page: 'today' } }]]);
+  await page.locator('#share').click(); await expect.poll(() => seen).toEqual(['Start', 'Finish', 'Share']);
 });
