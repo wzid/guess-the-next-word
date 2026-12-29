@@ -105,6 +105,10 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 const DB = 'https://maszixwhcmjtjtchupoj.supabase.co/rest/v1/rpc/', DBKEY = 'sb_publishable_xCYpSTNUB4o1m-xoQ-e6HA_QxLueiEq';
 const ask = async (f, body = {}) => { const r = await fetch(DB + f, { method: 'POST', headers: { apikey: DBKEY, 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout?.(12000) }); if (!r.ok) throw Error(r.status); return r.status === 204 ? null : r.json(); };
 let who; try { who = localStorage.getItem('next-word-player'); } catch {} if (!/^[0-9a-f-]{36}$/.test(who || '')) { const h = [...crypto.getRandomValues(new Uint8Array(16))].map((x, i) => (i === 6 ? x & 15 | 64 : i === 8 ? x & 63 | 128 : x).toString(16).padStart(2, '0')).join(''); who = h.replace(/(.{8})(.{4})(.{4})(.{4})(.{12})/, '$1-$2-$3-$4-$5'); try { localStorage.setItem('next-word-player', who); } catch {} }
+/* visits, and which links lead to games, go to Plausible: no cookies and no names. Until its script address is filled in, nothing is sent */
+const PLAUSIBLE = '';
+const note = (name, props) => { try { window.plausible?.(name, { props }); } catch {} }, which = () => ({ page: id === today() ? 'today' : 'past' });
+if (PLAUSIBLE) { window.plausible = function () { (plausible.q = plausible.q || []).push(arguments); }; plausible.init = i => { plausible.o = i || {}; }; plausible.init(); document.head.append(Object.assign(document.createElement('script'), { async: true, src: PLAUSIBLE })); }
 const clock = async () => { const t = await ask('nw_today'); Object.assign(G, { day: t.day, next: Date.now() + t.next_in * 1000 }); };
 const today = () => G.day + (Date.now() < G.next ? 0 : 1 + Math.floor((Date.now() - G.next) / 864e5)), dated = n => { const [y, m, q] = G.start.split('-').map(Number); return new Date(Date.UTC(y, m - 1, q + n - 1)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }); };
 const left = () => 5 - sum(c), num = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' million' : Math.round(n / 1e3) + ',000';
@@ -130,9 +134,9 @@ async function open(what) {
   } catch { return sorry('That page did not load. Check your connection and try again.'); }
   id = what; log = R.mine.map((c, j) => ({ n: c[R.bets[j].t], c })); k = log.length; $('play').disabled = false;
   if (k === 7) { const was = S.days[id]; if (!was) done(); return finish(!was); }
-  show('run'); fresh(true); keep();
+  show('run'); fresh(true); if (!k && !m) note('Start', which()); keep();
 }
-const done = () => { S.days[id] = { s: mine(), m: its(), c: log.map(l => l.n), on: id === today() }; S.mid = null; save(); };
+const done = () => { S.days[id] = { s: mine(), m: its(), c: log.map(l => l.n), on: id === today() }; S.mid = null; save(); note('Finish', { ...which(), result: mine() > its() ? 'won' : mine() < its() ? 'lost' : 'tied' }); };
 function fresh(first) { c = [0, 0, 0, 0, 0]; shown = false; $('rows').innerHTML = ''; text(); draw(); seat(first); }
 /* the passage up to word `upto`, with the words already played shaded by the chips they got */
 function prose(upto, reveal) {
@@ -255,7 +259,7 @@ async function standing() {
 const sq = n => ['⬛', '🟧', '🟨', '🟨', '🟩', '🟩'][n];
 const card = () => `Guess the next word #${id}\n${mine() > its() ? 'I beat the AI' : mine() < its() ? 'The AI beat me' : 'Tied with the AI'}, ${mine()} to ${its()}${beat >= 50 ? `\nBetter than ${beat}% of players` : ''}\n🧠 ${log.map(l => sq(l.n)).join('')}\n🤖 ${R.bets.map(b => sq(b.m[3][b.t])).join('')}\nhttps://${URL_}`;
 async function share() {
-  const t = card(), tell = () => ask('nw_shared', { p_day: id, p_player: who }).catch(() => {}); if (matchMedia('(pointer:coarse)').matches && navigator.share) { try { await navigator.share({ text: t }); tell(); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const t = card(), tell = () => { note('Share', which()); ask('nw_shared', { p_day: id, p_player: who }).catch(() => {}); }; if (matchMedia('(pointer:coarse)').matches && navigator.share) { try { await navigator.share({ text: t }); tell(); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(t); tell(); $('share').textContent = 'Copied'; } catch { const x = document.createElement('textarea'); x.value = t; document.body.append(x); x.select(); const ok = document.execCommand('copy'); x.remove(); $('share').textContent = ok ? 'Copied' : 'Could not copy'; } setTimeout(() => $('share').textContent = 'Share', 1800);
 }
 function tick() { if ($('end').hidden) return; const s = Math.max(0, Math.floor((G.next - Date.now()) / 6e4)); $('next').textContent = today() !== now ? 'The next page is ready.' : `Next page in ${Math.floor(s / 60)} h ${s % 60} min.`; }

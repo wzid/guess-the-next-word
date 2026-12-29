@@ -70,3 +70,18 @@ test('everything you tap is big enough, and the quote is big enough to read', as
 test('a reload carries on where you were', async ({ page }) => {
   await start(page); await play(page, 0); await page.reload(); await expect(page.locator('#play')).toHaveText('Carry on from word 2'); await start(page); await settle(page); inside(await box(page, '.gap'), page.viewportSize(), 'the gap');
 });
+
+test('Start, Finish and Share are each counted once, and a blocked tracker breaks nothing', async ({ page }) => {
+  await page.route('**/stats.example/**', r => r.abort());
+  await page.route('/', async r => { const x = await r.fetch(), html = await x.text(), set = html.replace(/const PLAUSIBLE = '.*?'/, "const PLAUSIBLE = 'https://stats.example/js/pa-test.js'"); expect(set).toContain('stats.example'); await r.fulfill({ response: x, body: set }); });
+  await page.goto('/'); await start(page); await play(page, 0); await page.reload(); await start(page);
+  for (let k = 1; k < 7; k++) { await play(page, k); await page.locator('#nextw').click(); }
+  await page.evaluate(() => { Object.defineProperty(navigator, 'share', { value: async () => {}, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true }); });
+  await page.locator('#share').click(); await expect.poll(() => page.evaluate(() => plausible.q.map(a => a[0]))).toEqual(['Finish', 'Share']);
+  expect(await page.evaluate(() => plausible.q[0][1].props)).toEqual({ page: 'today', result: 'won' });
+});
+
+test('a new game counts as one Start', async ({ page }) => {
+  await page.evaluate(() => { window.seen = []; window.plausible = (...a) => seen.push(a); }); await start(page); await page.locator('#back').click(); await start(page);
+  expect(await page.evaluate(() => seen)).toEqual([['Start', { props: { page: 'today' } }]]);
+});
