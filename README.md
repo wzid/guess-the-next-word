@@ -11,8 +11,9 @@ One to five chips on the right word score 40, 60, 75, 90 or 100. The first chip 
 `site/` is static, with no build step.
 
 - `index.html` is the whole game. Streaks and past results are kept in the player's own browser.
+- A future `game.days.page` may have `kind: "mixed"`, `ai` (the actual opponent model name), seven one-paragraph `text` entries, seven matching `bets` (each at its own paragraph index), and seven public `cards` metadata records (`kind`, `title`, `author`, `year`, optional HTTPS `source` and `license`). Mixed bets may have one actual model chip array in `m`; legacy novel bets retain four training checkpoints. The server sends only the current and completed card metadata; never put future day payloads in this public repo.
 - `ai/index.html` explains the model to players, at https://nextword.cameron.rs/ai. Its examples are real output from saved checkpoints.
-- `game.json` holds the model's average scores.
+- The tiny model score summary is embedded in `index.html`, so the start screen needs only the database clock request.
 - `api/wake.mjs` runs once a day so the free database isn't paused for being quiet.
 
 ```sh

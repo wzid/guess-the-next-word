@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Meet the AI · Guess the next word</title>
-<meta name="description" content="How the small AI in Guess the next word works: what it read, how it places its chips, and what it gets wrong. Watch it learn, one step at a time.">
+<title>How the first AI learned · Guess the next word</title>
+<meta name="description" content="Watch the game's original small AI learn to guess the next word in old novels, one step at a time.">
 <link rel="canonical" href="https://nextword.cameron.rs/ai"><link rel="icon" href="/favicon.ico">
-<meta property="og:title" content="Meet the AI you’re playing against"><meta property="og:description" content="It read 41 old novels in 27 minutes. Watch it learn, one step at a time.">
+<meta property="og:title" content="How the first AI learned"><meta property="og:description" content="It read 41 old novels in 27 minutes. Watch it learn, one step at a time.">
 <meta property="og:url" content="https://nextword.cameron.rs/ai"><meta property="og:type" content="website"><meta property="og:image" content="https://nextword.cameron.rs/card.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="0efcc18a-c25b-4e1f-92e7-dc79bc474167" data-domains="nextword.cameron.rs"></script>
@@ -45,8 +45,8 @@ h3{font-size:20px;line-height:1.25;margin:0 0 4px}.qa div{margin:0}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="chip" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="currentColor"/><circle cx="20" cy="20" r="15.6" fill="none" stroke="#fff" stroke-width="6.8" stroke-dasharray="8.17 8.17" stroke-dashoffset="4"/><circle cx="20" cy="20" r="11.4" fill="currentColor"/><circle cx="20" cy="20" r="9.2" fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="2.2 1.42"/><circle cx="20" cy="20" r="19" fill="none" stroke="#17150f" stroke-width="1.6"/></symbol></svg>
 <div class="wrap"><nav><a href="/">‹ Back to the game</a></nav>
-<main><div class="top"><div><h1>Meet the AI</h1>
-<p>Your opponent is a language model, the same kind of thing as ChatGPT, only tiny. It has one skill: it reads some words and guesses which one comes next.</p>
+<main><div class="top"><div><h1>Meet the first AI</h1>
+<p>The original novel-page opponent is a tiny language model. It has one skill: it reads some words and guesses which one comes next. New mixed-card days show their opponent’s name on the result screen.</p>
 <p>Nobody taught it grammar or told it what a door is. It picked up everything by guessing the next word in old novels, millions of times, and being corrected each time.</p></div>
 <section id="demo" aria-label="Watch it learn"><h2>Watch it learn</h2><p class="small" style="margin:0 0 6px">Words it has read so far:</p>
 <div class="pick" role="group" aria-label="How much it has read"></div><p class="small" id="read" aria-live="polite"></p>
@@ -54,13 +54,13 @@ h3{font-size:20px;line-height:1.25;margin:0 0 4px}.qa div{margin:0}
 <p class="small" style="margin-bottom:4px">What it writes at this point, if you let it carry on:</p><p id="say"></p>
 <button id="other">Try another sentence</button></section></div></main></div>
 
-<section class="white"><div class="wrap"><h2>How it plays your page</h2>
+<section class="white"><div class="wrap"><h2>How it plays the novel pages</h2>
 <ol><li><b>It reads up to the gap.</b>It gets the same words you do and nothing after them. Its memory is short: only the last 64 words and punctuation marks.</li>
 <li><b>It rates all five words.</b>It works out how likely each one is to come next, such as 62% for one and 21% for another.</li>
 <li><b>It places five chips.</b>It puts them wherever they should earn the most points, by the same rules as yours. If it’s sure, it goes all in. If it’s torn, it spreads out.</li></ol></div></section>
 
 <section class="wrap plain"><h2>It’s good at small words and bad at common sense</h2>
-<div class="two"><div><p>Across every page in the game, this is how often its favorite word is the right one:</p>
+<div class="two"><div><p>Across the original novel pages, this is how often its favorite word is the right one:</p>
 <div class="bars"><div><span>Small words, like “to” and “was”</span><i style="width:52%"></i><b>52%</b></div><div><span>All other words</span><i style="width:37%"></i><b>37%</b></div><div><span>Picking at random</span><i style="width:20%"></i><b>20%</b></div></div>
 <p>It’s also overconfident. It goes all in on about 4 words in 10, and it’s wrong on more than half of those.</p></div>
 <div><p class="eg">It was raining hard, and he had forgotten his <mark>own</mark></p>
@@ -69,9 +69,9 @@ h3{font-size:20px;line-height:1.25;margin:0 0 4px}.qa div{margin:0}
 <section class="white"><div class="wrap"><h2>It learned to read in 27 minutes</h2>
 <div class="facts"><div><b>41</b>novels, each read once</div><div><b>6.3m</b>words in total</div><div><b>27 min</b>on an ordinary computer</div><div><b>4.2m</b>numbers inside it</div></div>
 <div class="two"><div><p>Those 4.2 million numbers are all it is. They start out random. After each guess, they’re nudged a little so the right word would have been more likely. Do that for 6 million words and it starts to sound like a book.</p>
-<p>It read Dracula, Little Women, Great Expectations and others like them. It never read the seven books the game quotes, so it can’t remember the answers.</p></div>
+<p>It read Dracula, Little Women, Great Expectations and others like them. It never read the seven books used in the original novel pages, so it can’t remember those answers.</p></div>
 <div><p>Big AIs work the same way, but on another scale. GPT-3, from 2020, has 175 billion numbers, about 40,000 times as many. If this AI were one page, GPT-3 would be a hundred long novels.</p>
-<p>It averages 347 points out of 700. Putting one chip on every word gets you 280, so it’s learned something, but you should be able to beat it.</p></div></div></div></section>
+<p>On the original novel pages it averages 347 points out of 700. Putting one chip on every word gets you 280.</p></div></div></div></section>
 
 <section class="wrap plain"><h2>Fair questions</h2>
 <div class="two qa"><div><h3>Can it see the answer?</h3><p>No. It only gets the text before the gap. Some of the wrong answers are even picked because it finds them tempting.</p></div>
@@ -82,7 +82,7 @@ h3{font-size:20px;line-height:1.25;margin:0 0 4px}.qa div{margin:0}
 <script>
 {
 // Real output, saved from the model at five points in its training.
-const READ = [['0', 'It hasn’t read anything yet, so every word looks about the same.'], ['30k', 'After 30,000 words, it has noticed that a few small words are common. It bets on those.'], ['300k', 'After 300,000 words, it knows which kinds of word go together.'], ['1m', 'After 1 million words, it can write a phrase that nearly works.'], ['6.3m', 'After all 41 novels, 6.3 million words. This is the one you play against.']];
+const READ = [['0', 'It hasn’t read anything yet, so every word looks about the same.'], ['30k', 'After 30,000 words, it has noticed that a few small words are common. It bets on those.'], ['300k', 'After 300,000 words, it knows which kinds of word go together.'], ['1m', 'After 1 million words, it can write a phrase that nearly works.'], ['6.3m', 'After all 41 novels, 6.3 million words. This version plays the original novel pages.']];
 const SAY = ['mushrooms manson blunderstone pour hour cuts glowed girlish scold wills', 'head a in room set a much doubt boy set met hand', 'he received up to the other he had been a serious place', 'was an old nurse was running out, and the nursery the paper to them', 'for the morning, which had been struck by before an hour; I could see the door open, and sat down'];
 const LINES = [
   { t: 'She was so tired that she fell', w: ['asleep', 'down', 'upon', 'happy', 'the'], p: [[18, 26, 20, 15, 21], [8, 14, 25, 8, 44], [2, 60, 13, 1, 24], [3, 62, 25, 0, 10], [62, 21, 15, 0, 2]], c: [[1, 1, 1, 1, 1], [0, 0, 1, 0, 4], [0, 4, 0, 0, 1], [0, 4, 1, 0, 0], [4, 1, 0, 0, 0]] },

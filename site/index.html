@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Guess the next word</title>
-<meta name="description" content="Seven words a day. Bet on what comes next in an old novel, and try to beat a small AI doing the same thing.">
+<meta name="description" content="Seven words a day. Bet on what comes next in poems, reviews, books and more, and try to beat an AI doing the same thing.">
 <link rel="canonical" href="https://nextword.cameron.rs/"><link rel="icon" href="/favicon.ico">
 <meta property="og:title" content="Guess the next word"><meta property="og:description" content="Seven words a day. Can you beat a small AI at its own job?">
 <meta property="og:url" content="https://nextword.cameron.rs/"><meta property="og:type" content="website"><meta property="og:image" content="https://nextword.cameron.rs/card.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://maszixwhcmjtjtchupoj.supabase.co" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
 <style>
 /* yellow is you, blue is the model */
@@ -33,7 +34,7 @@ dialog{border:2px solid var(--line);border-radius:14px;background:var(--card);co
 /* game */
 #bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;font-weight:600}#bar button{min-height:40px;padding:0 12px;background:none;border-color:transparent;margin-left:-12px}#bar #snd{margin:0 auto 0 0;padding:0 10px;display:grid;place-items:center}#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{display:none}#tally{font-variant-numeric:tabular-nums;white-space:nowrap}
 #game{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:stretch}
-#page{position:relative;font:19px/1.6 Literata,Georgia,serif}#page p{margin:0 0 .8em}#page #src{font:15px/1.4 'Familjen Grotesk',system-ui,sans-serif;color:var(--dim)}
+#page{position:relative;font:19px/1.6 Literata,Georgia,serif}#page p{margin:0 0 .8em}#page.mixed #text p,#whole.mixed p:not(.cap){white-space:pre-line}#page #src{font:15px/1.4 'Familjen Grotesk',system-ui,sans-serif;color:var(--dim)}
 .gap{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--ink);height:1.1em;vertical-align:-.15em}
 mark{background:none;color:inherit;border-radius:3px;padding:0 2px;box-shadow:inset 0 -.55em color-mix(in srgb,var(--you) calc(var(--p)*1%),transparent)}:root mark{--you:light-dark(#ffd429,#8a7212)}
 #top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:10px}#top b{font-size:21px}#top span{color:var(--dim);white-space:nowrap}
@@ -82,23 +83,24 @@ mark{background:none;color:inherit;border-radius:3px;padding:0 2px;box-shadow:in
 @media(max-width:340px){#home .go{padding:0 14px;min-height:48px;font-size:19px}#home .row{gap:4px 2px}#home .plain{padding:0 5px;font-size:15px}#home p{font-size:17px;line-height:1.35}#home .cap{font-size:15px}#home{gap:10px;padding:8px 0}#bar button{padding:0 7px}#tally{font-size:15px}#cnt2{font-size:15px}.w{grid-template-columns:minmax(0,1fr) 56px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="chip" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="currentColor"/><circle cx="20" cy="20" r="15.6" fill="none" stroke="var(--e)" stroke-width="6.8" stroke-dasharray="8.17 8.17" stroke-dashoffset="4"/><circle cx="20" cy="20" r="11.4" fill="currentColor"/><circle cx="20" cy="20" r="9.2" fill="none" stroke="var(--e)" stroke-width="1.3" stroke-dasharray="2.2 1.42"/><circle cx="20" cy="20" r="19" fill="none" stroke="#17150f" stroke-width="1.6"/></symbol></svg><div class="wrap">
-<main id="home"><span id="no">&nbsp;</span><h1>Guess the<br>next <u>word</u></h1><p>Bet your chips on seven missing words from an old novel. <a href="/ai">A small AI</a> gets the same page and the same chips.</p><div id="vs"></div><div class="row"><button class="go" id="play" disabled>Start</button><button class="plain" id="how">How to play</button><button class="plain" id="missed" hidden>Past days</button></div><p class="cap" id="note">Everyone gets the same page today.</p></main>
+<main id="home"><span id="no">&nbsp;</span><h1>Guess the<br>next <u>word</u></h1><p>Bet your chips on seven missing words from poems, reviews, books and more. <a href="/ai">An AI</a> gets the same words and chips.</p><div id="vs"></div><div class="row"><button class="go" id="play" disabled>Start</button><button class="plain" id="how">How to play</button><button class="plain" id="missed" hidden>Past days</button></div><p class="cap" id="note">Everyone gets the same page today.</p></main>
 <div id="run" hidden><div id="bar"><button id="back" aria-label="Home">‹<span> Home</span></button><span id="cnt2"></span><button id="snd"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/></svg></button><span id="tally"></span></div>
 <main id="game"><section class="card" id="page" aria-label="Passage"><div id="jump"><button id="up">↑ Start of the page</button></div><p id="src"></p><div id="text"></div></section>
 <section class="card" id="bet"><div id="top"><b id="ttl"></b><span id="cnt"></span></div><div id="rows"></div><div id="foot"><div id="tray"><span class="pile"></span><p id="msg" aria-live="polite"></p></div><div id="act"></div></div><button id="win" hidden aria-label="Skip"></button></section></main></div>
 <main id="end" hidden><section class="card"><h2 id="head"></h2><div id="rank"></div><div id="score"></div><div id="grid"></div><p id="verdict"></p><p id="stand"></p><div class="btns"><button class="go" id="share">Share</button><button id="again">Home</button></div><p class="cap" id="next"></p></section>
-<section class="card"><h2>Your record</h2><div id="stats"></div><h2>How much reading are you worth?</h2><p class="cap">Average score a day: you, and the AI at four points while it was learning. <a href="/ai">How the AI works</a></p><div id="learn"></div><p class="cap" id="few"></p></section>
+<section class="card"><h2>Your record</h2><div id="stats"></div><h2 id="learnhead">How much reading are you worth?</h2><p class="cap" id="learncap">Average score a day: you, and the AI at four points while it was learning. <a href="/ai">How the AI works</a></p><div id="learn"></div><p class="cap" id="few"></p></section>
 <section class="card" id="full" style="grid-column:1/-1"><h2>The whole passage</h2><div id="whole" style="font:20px/1.65 Literata,Georgia,serif;max-width:64ch"></div></section></main>
 <dialog id="rules"><h2 tabindex="-1" autofocus style="outline:0">How to play</h2><p>Read up to the gap and bet five chips on what comes next. Tap a word to put a chip on it, or drag one there. Then lock in your bet and see the word.</p><p>This is what the right word pays for one to five chips. Wrong words pay nothing.</p><div id="pay"></div><p>The first chip pays the most. Go all in when you’re sure, and spread out when you aren’t.</p>
 <h2>What this has to do with AI</h2><p>This is how a language model is trained. It reads some text, bets on the next word, sees the real one and adjusts. Nobody tells it any grammar or facts.</p>
-<h2>The opponent</h2><p>It’s a small model, trained from nothing for this game. It read 41 old novels in 27 minutes, and never saw the books quoted here. <a href="/ai">Meet the AI</a> and watch it learn.</p><p>Made by <a href="https://cameron.rs">Cameron</a>. The <a href="https://github.com/wzid/guess-the-next-word">code</a> is on GitHub.</p><p class="cap">To compare scores, the game saves your score under a random number your browser makes up. It doesn’t save your name, email or address.</p><form method="dialog"><button class="go">Got it</button></form></dialog>
+<h2>The opponent</h2><p>The original novel pages use a small model trained on 41 old novels. Mixed-card days name their own AI opponent on the results screen. <a href="/ai">See how the original model learned.</a></p><p>Made by <a href="https://cameron.rs">Cameron</a>. The <a href="https://github.com/wzid/guess-the-next-word">code</a> is on GitHub.</p><p class="cap">To compare scores, the game saves your score under a random number your browser makes up. It doesn’t save your name, email or address.</p><form method="dialog"><button class="go">Got it</button></form></dialog>
 <dialog id="pastbox"><h2 tabindex="-1" autofocus style="outline:0">Past days</h2><p>Days you haven’t played. They count toward your average, but not your streak.</p><div id="past"></div><form method="dialog"><button>Close</button></form></dialog></div>
 <script>
 {
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';'), sum = a => a.reduce((x, y) => x + y, 0);
 const wide = () => innerWidth > 820 && innerHeight > 520;
 const SCORE = [0, 40, 60, 75, 90, 100], KEY = 'next-word-v2', MAX = 700, URL_ = 'nextword.cameron.rs';
-let G, R, id, k = 0, c = [0, 0, 0, 0, 0], shown = false, log = [], at = 0, S = { days: {}, mid: null }, now;
+const G = {start:'2026-12-28',read:[301000,1001000,3000000,6319000],avg:[248,303,334,347]};
+let R, id, k = 0, c = [0, 0, 0, 0, 0], shown = false, log = [], at = 0, S = { days: {}, mid: null }, now;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s.days === 'object' && s.days) { S.mid = s.mid || null; for (const [n, d] of Object.entries(s.days)) if (Number.isFinite(d?.s) && Array.isArray(d.c) && d.c.length === 7) S.days[n] = d; } } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 /* the database decides what day it is, won't hand out a page early, and only reveals a word once a bet on it is in */
@@ -111,7 +113,8 @@ const early = [], note = name => { try { window.umami ? umami.track(name) : earl
 const clock = async () => { const t = await ask('nw_today'); Object.assign(G, { day: t.day, next: Date.now() + t.next_in * 1000 }); };
 const today = () => G.day + (Date.now() < G.next ? 0 : 1 + Math.floor((Date.now() - G.next) / 864e5)), dated = n => { const [y, m, q] = G.start.split('-').map(Number); return new Date(Date.UTC(y, m - 1, q + n - 1)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }); };
 const left = () => 5 - sum(c), num = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.0', '') + ' million' : Math.round(n / 1e3) + ',000';
-const mine = () => sum(log.map(l => SCORE[l.n])), its = (s = 3) => sum(log.map((_, j) => SCORE[R.bets[j].m[s][R.bets[j].t]]));
+const aiBet = b => b.m[b.m.length - 1];
+const mine = () => sum(log.map(l => SCORE[l.n])), its = () => sum(log.map((_, j) => SCORE[aiBet(R.bets[j])[R.bets[j].t]]));
 const show = v => { for (const x of ['home', 'run', 'end']) $(x).hidden = x !== v; scrollTo(0, 0); };
 const chip = (m, i = 0) => `<svg class="chip ${m ? 'm' : ''}" style="--i:${i}" aria-hidden="true"><use href="#chip"/></svg>`, chips = (n, m) => `<span class="pile" role="img" aria-label="${n} chip${n === 1 ? '' : 's'}">${Array.from({ length: n }, (_, i) => chip(m, i)).join('')}</span>`;
 
@@ -139,12 +142,28 @@ const done = () => { S.days[id] = { s: mine(), m: its(), c: log.map(l => l.n), o
 function fresh(first) { c = [0, 0, 0, 0, 0]; shown = false; $('rows').innerHTML = ''; text(); draw(); seat(first); }
 /* the passage up to word `upto`, with the words already played shaded by the chips they got */
 function prose(upto, reveal) {
+  if (R.kind === 'mixed' && upto < 7) {
+    const b = R.bets[upto], t = R.text[b.p];
+    return `<p>${esc(t.slice(0, b.a))}${reveal ? `<b>${esc(t.slice(b.a, b.b))}</b>` : '<span class="gap" role="img" aria-label="the missing word"></span>'}</p>`;
+  }
   const all = upto >= 7, b = R.bets[upto], last = all ? R.text.length - 1 : b.p; let h = '';
   for (let p = 0; p <= last; p++) { const t = R.text[p]; let q = 0, s = ''; R.bets.forEach((x, j) => { if (x.p !== p || j >= upto) return; s += esc(t.slice(q, x.a)) + `<mark style="--p:${log[j].n * 20}" title="${log[j].n} of your chips">${esc(t.slice(x.a, x.b))}</mark>`; q = x.b; });
-    if (!all && p === last) s += esc(t.slice(q, b.a)) + (reveal ? `<b>${esc(t.slice(b.a, b.b))}</b>` : '<span class="gap" role="img" aria-label="the missing word"></span>'); else s += esc(t.slice(q)); h += `<p>${s}</p>`; }
+    if (!all && p === last) s += esc(t.slice(q, b.a)) + (reveal ? `<b>${esc(t.slice(b.a, b.b))}</b>` : '<span class="gap" role="img" aria-label="the missing word"></span>'); else s += esc(t.slice(q));
+    const card = R.kind === 'mixed' && all ? R.cards[p] : null;
+    h += card ? `<p><small>${credit(card, true)}</small><br>${s}</p>` : `<p>${s}</p>`; }
   return h;
 }
-function text() { $('text').innerHTML = prose(k, shown); $('src').textContent = `${R.title}, ${R.author}, ${R.year}`; }
+const credit = (card, link) => {
+  const label = `${card.kind} · ${card.title}${card.author ? `, ${card.author}` : ''}${card.year ? ` (${card.year})` : ''}`;
+  const source = link && /^https:\/\//.test(card.source || '') ? `<a href="${esc(card.source)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : esc(label);
+  return source + (card.license && /^https:\/\//.test(card.license) ? ` · adapted for a missing word · <a href="${esc(card.license)}" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>` : '');
+};
+function text() {
+  $('text').innerHTML = prose(k, shown);
+  $('page').classList.toggle('mixed', R.kind === 'mixed');
+  if (R.kind === 'mixed') { $('page').setAttribute('aria-label', R.cards[k].kind); $('src').innerHTML = credit(R.cards[k], shown); }
+  else { $('page').setAttribute('aria-label', 'Passage'); $('src').textContent = `${R.title}, ${R.author}, ${R.year}`; }
+}
 function draw() {
   const b = R.bets[k], n = left(); $('cnt').textContent = $('cnt2').textContent = `Word ${k + 1} of 7`; $('bet').classList.toggle('betting', !shown); $('bet').classList.toggle('shown', shown); tally();
   if (!shown) {
@@ -155,7 +174,7 @@ function draw() {
     $('msg').textContent = n === 5 ? 'Tap a word to bet a chip, or drag one onto it.' : n ? `${n} left to bet` : 'All your chips are down.';
     $('lock').textContent = !n || wide() ? 'Lock it in' : n === 5 ? 'Tap a word to bet' : `${n} left to bet`; $('lock').disabled = !!n; $('clear').disabled = n === 5;
   } else {
-    const M = b.m[3]; $('ttl').innerHTML = `It was “${esc(b.w[b.t])}”`;
+    const M = aiBet(b); $('ttl').innerHTML = `It was “${esc(b.w[b.t])}”`;
     $('rows').innerHTML = b.w.map((w, j) => `<div class="r ${j === b.t ? 'hit' : ''}"><strong>${esc(w)}</strong>${chips(c[j])}${chips(M[j], 1)}</div>`).join('');
     $('tray').firstChild.innerHTML = ''; $('msg').innerHTML = `<span class="you">You</span> get <b>${SCORE[c[b.t]]}</b>, <span class="ai">the AI</span> gets <b>${SCORE[M[b.t]]}</b>.`; $('act').innerHTML = `<button id="nextw" class="go">${k < 6 ? 'Next word' : 'See your score'}</button>`; $('nextw').focus({ preventScroll: true });
   }
@@ -191,7 +210,7 @@ function burst(from, n) {
 const TIER = ['Missed it', 'Lucky chip', 'Good hedge', 'Nice read', 'Big win', 'All in and right'];
 function tally() { const y = mine(), a = its(); $('tally').innerHTML = log.length ? `<span class="you">You ${hold ? hold.you : y}</span> &nbsp;<span class="ai">AI ${hold ? hold.ai : a}</span>` : `No. ${id}`; }
 function celebrate() {
-  const n = log[k].n, b = R.bets[k], M = b.m[3], w = $('win'), rows = $('rows'), blues = [...rows.querySelectorAll('.m')]; hold = { you: mine() - SCORE[n], ai: its() - SCORE[M[b.t]] }; tally(); rows.classList.add('wait');
+  const n = log[k].n, b = R.bets[k], M = aiBet(b), w = $('win'), rows = $('rows'), blues = [...rows.querySelectorAll('.m')]; hold = { you: mine() - SCORE[n], ai: its() - SCORE[M[b.t]] }; tally(); rows.classList.add('wait');
   w.className = n ? '' : 'no'; w.innerHTML = `<q>${esc(b.w[b.t])}</q>${n ? `<span class="pile">${Array.from({ length: n }, () => chip()).join('')}</span>` : ''}<strong>0</strong><em></em>`; w.hidden = false; const num = w.querySelector('strong'), em = w.querySelector('em');
   const paid = () => { hold.you = mine(); tally(); };
   fin = () => { hold = null; w.hidden = true; rows.classList.remove('wait'); tally(); };
@@ -234,12 +253,16 @@ function step() { if (Date.now() - at < 300) return; if (fin) { at = Date.now();
 const RANK = [[600, 'High roller'], [500, 'Hot hand'], [400, 'On a roll'], [300, 'Holding your own'], [0, 'Cold deck']];
 function finish(fresh) {
   const a = mine(), m = its(); now = today(); $('head').textContent = `Guess the next word, no. ${id}`; $('score').innerHTML = `${a}<small> / 700</small>`;
-  const row = (n, f, y) => `<span>${n}</span>` + log.map((_, j) => { const q = f(j); return `<i class="${y} ${q > 2 ? 'f' : ''}" style="--p:${q * 20}">${q}</i>`; }).join(''); $('grid').innerHTML = row('You', j => log[j].n, 'y') + row('AI', j => R.bets[j].m[3][R.bets[j].t], 'm');
+  const row = (n, f, y) => `<span>${n}</span>` + log.map((_, j) => { const q = f(j); return `<i class="${y} ${q > 2 ? 'f' : ''}" style="--p:${q * 20}">${q}</i>`; }).join(''); $('grid').innerHTML = row('You', j => log[j].n, 'y') + row('AI', j => aiBet(R.bets[j])[R.bets[j].t], 'm');
   $('verdict').innerHTML = `<span class="ai">The AI</span> scored <b>${m}</b>. ` + (a > m ? `You beat it by ${a - m}.` : a < m ? `It beat you by ${m - a}.` : 'A dead heat.'); $('share').textContent = 'Share';
   const D = Object.values(S.days), avg = D.length ? Math.round(sum(D.map(d => d.s)) / D.length) : null;
   $('stats').innerHTML = [[D.length, 'played'], [streak(), 'day streak'], [D.filter(d => d.s > d.m).length, 'wins over the AI'], [D.length ? Math.max(...D.map(d => d.s)) : 0, 'best score']].map(([n, t]) => `<div><b>${n}</b><span>${t}</span></div>`).join('');
-  const L = G.read.map((r, i) => [`${num(r)} words`, G.avg[i], '']); if (avg != null) { L.push(['You', avg, 'me']); L.sort((x, y) => x[1] - y[1]); } $('learn').innerHTML = L.map(([n, v, q]) => `<div class="k ${q}"><span>${n}</span><i style="width:${v / 7}%"></i><span>${v}</span></div>`).join(''); $('few').textContent = avg != null && D.length < 10 ? 'One page is mostly luck. This settles down after ten days or so.' : '';
-  $('whole').innerHTML = `<p class="cap" style="font-family:'Familjen Grotesk',sans-serif">${esc(R.title)}, ${esc(R.author)}, ${R.year}. The darker the shading, the more chips you had on the word.</p>` + prose(7); show('end'); tick(); $('rank').textContent = RANK.find(r => a >= r[0])[1];
+  $('learnhead').textContent = R.kind === 'mixed' ? 'Today’s matchup' : 'How much reading are you worth?';
+  $('learncap').innerHTML = R.kind === 'mixed' ? `Seven rounds against ${esc(R.ai || 'the AI')}.` : 'Average score a day: you, and the AI at four points while it was learning. <a href="/ai">How the AI works</a>';
+  const L = R.kind === 'mixed' ? [['AI', m, ''], ['You', a, 'me']] : G.read.map((r, i) => [`${num(r)} words`, G.avg[i], '']); if (R.kind !== 'mixed' && avg != null) L.push(['You', avg, 'me']); L.sort((x, y) => x[1] - y[1]); $('learn').innerHTML = L.map(([n, v, q]) => `<div class="k ${q}"><span>${n}</span><i style="width:${v / 7}%"></i><span>${v}</span></div>`).join(''); $('few').textContent = R.kind !== 'mixed' && avg != null && D.length < 10 ? 'One page is mostly luck. This settles down after ten days or so.' : '';
+  $('full').querySelector('h2').textContent = R.kind === 'mixed' ? 'Today’s seven cards' : 'The whole passage';
+  $('whole').classList.toggle('mixed', R.kind === 'mixed');
+  $('whole').innerHTML = `<p class="cap" style="font-family:'Familjen Grotesk',sans-serif">${R.kind === 'mixed' ? 'The darker the shading, the more chips you had on each answer.' : `${esc(R.title)}, ${esc(R.author)}, ${R.year}. The darker the shading, the more chips you had on the word.`}</p>` + prose(7); show('end'); tick(); $('rank').textContent = RANK.find(r => a >= r[0])[1];
   standing();
   if (!fresh) return; const E = $('end'), S0 = $('score').firstChild, yours = [...document.querySelectorAll('#grid .y')], blue = [...document.querySelectorAll('#grid .m')]; E.classList.add('hush'); S0.data = '0'; let t = 250, sum_ = 0;
   fin = () => { E.classList.remove('hush'); S0.data = String(a); };
@@ -256,7 +279,7 @@ async function standing() {
   } catch { if (id === mineId) el.textContent = 'Couldn’t compare your score just now.'; }
 }
 const sq = n => ['⬛', '🟧', '🟨', '🟨', '🟩', '🟩'][n];
-const card = () => `Guess the next word #${id}\n${mine() > its() ? 'I beat the AI' : mine() < its() ? 'The AI beat me' : 'Tied with the AI'}, ${mine()} to ${its()}${beat >= 50 ? `\nBetter than ${beat}% of players` : ''}\n🧠 ${log.map(l => sq(l.n)).join('')}\n🤖 ${R.bets.map(b => sq(b.m[3][b.t])).join('')}\nhttps://${URL_}`;
+const card = () => `Guess the next word #${id}\n${mine() > its() ? 'I beat the AI' : mine() < its() ? 'The AI beat me' : 'Tied with the AI'}, ${mine()} to ${its()}${beat >= 50 ? `\nBetter than ${beat}% of players` : ''}\n🧠 ${log.map(l => sq(l.n)).join('')}\n🤖 ${R.bets.map(b => sq(aiBet(b)[b.t])).join('')}\nhttps://${URL_}`;
 async function share() {
   const t = card(), tell = () => { note('Share'); ask('nw_shared', { p_day: id, p_player: who }).catch(() => {}); }; if (matchMedia('(pointer:coarse)').matches && navigator.share) { try { await navigator.share({ text: t }); tell(); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(t); tell(); $('share').textContent = 'Copied'; } catch { const x = document.createElement('textarea'); x.value = t; document.body.append(x); x.select(); const ok = document.execCommand('copy'); x.remove(); $('share').textContent = ok ? 'Copied' : 'Could not copy'; } setTimeout(() => $('share').textContent = 'Share', 1800);
@@ -278,6 +301,6 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('click',
 document.body.addEventListener('click', e => { if (dragged) { dragged = 0; return; } if (fin && !$('end').hidden && Date.now() - handled > 700) skip(); const x = e.target.closest('button'); if (!x || !G || Date.now() - handled < 450 && x.closest('#bet')) return; act(x); });
 function act(x) { if (x.dataset.j) move('tray', +x.dataset.j); else if (x.dataset.side) { const j = +x.dataset.side; c[j] ? move(j, 'tray') : allIn(j); } else if (x.dataset.n) { $('pastbox').close(); open(+x.dataset.n); } else ({ play: () => { if (today() !== now) home(); open(now); }, how: () => $('rules').showModal(), missed: () => $('pastbox').showModal(), back: home, again: home, win() { if (Date.now() - at > 300) { at = Date.now(); skip(); } }, up() { $('up').textContent[0] === '↓' ? seat() : scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); }, snd() { loud = !loud; setSnd(); try { localStorage.setItem('next-word-sound', loud ? 'on' : 'off'); } catch {} hit(0); }, clear() { for (let q = 0; q < 5; q++) if (c[q]) move(q, 'tray', c[q]); }, lock, nextw: step, share })[x.id]?.(); }
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || $('run').hidden || !R) return; if (e.repeat && e.key === 'Enter') return e.preventDefault(); const d = /^Digit([1-5])$/.exec(e.code); if (d) { e.preventDefault(); const j = +d[1] - 1; e.shiftKey ? move(j, 'tray') : move('tray', j); } else if (e.key === 'Enter' && !document.querySelector('dialog[open]') && !e.target.closest('#back,#clear,.side,#nextw,#lock')) { e.preventDefault(); shown ? step() : lock(); } });
-fetch('game.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(async g => { G = g; await clock(); home(); }).catch(() => { $('note').textContent = 'The game did not load. Reload the page to try again.'; });
+clock().then(home).catch(() => { $('note').textContent = 'The game did not load. Reload the page to try again.'; });
 }
 </script></body></html>
