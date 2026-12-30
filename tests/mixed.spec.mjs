@@ -3,14 +3,15 @@ import { test, expect } from '@playwright/test';
 const CARDS = Array.from({ length: 7 }, (_, i) => ({
   kind: i % 2 ? 'review-style joke' : 'poem', title: `Card ${i + 1}`,
   author: 'Next Word', year: 2026, source: i === 0 ? 'https://example.org/poem' : null,
+  ...(i === 1 ? {license:'https://creativecommons.org/licenses/by/4.0/'} : {}),
 }));
 const TEXT = Array.from({ length: 7 }, (_, i) => `Card ${i + 1} starts here. The surprising word is lantern.`);
 const BETS = TEXT.map((t, p) => ({p, a:t.indexOf('lantern'), b:t.indexOf('lantern')+7,
   w:['lantern','garden','pocket','jacket','window'], t:0,
-  m:Array.from({length:4},()=>[1,1,1,1,1])}));
+  m:[[1,1,1,1,1]]}));
 const view = mine => {
   const k=mine.length, next=BETS[k];
-  return {kind:'mixed', title:'Mixed day', author:'Next Word', year:2026,
+  return {kind:'mixed', ai:'Test model', title:'Mixed day', author:'Next Word', year:2026,
     cards:CARDS.slice(0,Math.min(k+1,7)), mine,
     text:k===7 ? TEXT : [...TEXT.slice(0,k),TEXT[k].slice(0,next.a)],
     bets:k===7 ? BETS : [...BETS.slice(0,k),{p:next.p,a:next.a,w:next.w}]};
@@ -52,5 +53,7 @@ test('mixed cards reveal one at a time, retain credits, and preserve the seven-c
   }
   await expect(page.locator('#full h2')).toHaveText('Today’s seven cards');
   await expect(page.locator('#whole p')).toHaveCount(8);
-  await expect(page.locator('#whole a')).toHaveAttribute('href','https://example.org/poem');
+  await expect(page.locator('#whole a[href="https://example.org/poem"]')).toHaveCount(1);
+  await expect(page.locator('#whole a[href="https://creativecommons.org/licenses/by/4.0/"]')).toHaveCount(1);
+  await expect(page.locator('#learncap')).toContainText('Test model');
 });

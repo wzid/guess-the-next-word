@@ -4,7 +4,7 @@ create or replace function game.view(p_page jsonb, p_bets jsonb) returns jsonb l
   with s as (select jsonb_array_length(p_bets) as k, p_page -> 'bets' -> jsonb_array_length(p_bets) as nxt)
   select jsonb_build_object(
     'title', p_page -> 'title', 'author', p_page -> 'author', 'year', p_page -> 'year',
-    'kind', p_page -> 'kind',
+    'kind', p_page -> 'kind', 'ai', p_page -> 'ai',
     'cards', case when p_page ->> 'kind' = 'mixed' then
       (select jsonb_agg(x.v order by x.i) from jsonb_array_elements(p_page -> 'cards') with ordinality x(v, i) where x.i <= least(s.k + 1, 7))
       else null end,
